@@ -11,7 +11,7 @@ Kaizen is a lightweight, experimental plugin inspired by continuous-improvement 
 | `kaizen-establish-value` | The intended outcome is missing, conflicting, or drifting. |
 | `kaizen-observe-flow` | The actual journey is clunky or incomplete, even if tests pass. |
 | `kaizen-investigate-gap` | A failure needs evidence-backed diagnosis before intervention. |
-| `kaizen-improve-verify` | A change needs a benefit hypothesis, guardrails, and verification. |
+| `kaizen-improve-verify` | A change needs success criteria, guardrails, and verification. |
 
 Use one or several. A spelling correction should remain a spelling correction. An audit starts read-only unless changes are authorized. Diagnosis does not grant permission to edit or deploy.
 
@@ -46,9 +46,13 @@ To use it, ask your agent to use the relevant named skill, for example:
 
 The package has no service, hooks, executable scripts, or credentials. The agent still uses its own tools and permissions. Installation is not proof that every host automatically invokes these skills. Codex CLI installation and discovery have been tested. For Claude Code, the plugin and marketplace manifests pass `claude plugin validate`, but installation and skill invocation in a live session have not yet been checked. Desktop UI invocation and other agent hosts have not been established by this project.
 
+## Grok Bot
+
+**Grok Bot.** The four `SKILL.md` files use standard `name` + `description` frontmatter, the same format Grok Bot skills use. The author runs these skills in Grok Bot. How often they're invoked and their effect on outcomes are unmeasured.
+
 ## Status and evidence
 
-**Experimental v0.2.0.** Skill formatting and isolated CLI installation were checked. Independent model reviews and simulated tasks informed revisions. v0.2.0 adds Claude Code packaging and small host-neutral wording changes: naming CLAUDE.md alongside AGENTS.md, preferring to run a journey directly when a browser, simulator, or CLI is available, and asking for a brief report. These changes have not been re-reviewed with the process described below. These exercises do not demonstrate improved real-user outcomes or superiority to a competent agent without Kaizen; baseline agents handled some scenarios well without it.
+**Experimental v0.2.0.** Skill formatting and isolated CLI installation were checked. Independent model reviews and simulated tasks informed revisions. v0.2.0 adds Claude Code packaging and small host-neutral wording changes: naming CLAUDE.md alongside AGENTS.md, preferring to run a journey directly when a browser, simulator, or CLI is available, and asking for a brief report. These changes have not been re-reviewed with the process described below. Skill wording was revised after v0.2.0 (commit 387c735); those revisions were not re-reviewed. These exercises do not demonstrate improved real-user outcomes or superiority to a competent agent without Kaizen; baseline agents handled some scenarios well without it.
 
 [Kaizen reviewing itself](examples/self-review.md) describes a small, real design-review loop, including its limitations. The next useful evidence is whether people complete real tasks more effectively, not whether the project accumulates more rules or tests.
 
