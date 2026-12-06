@@ -44,11 +44,11 @@ To use it, ask your agent to use the relevant named skill, for example:
 
 > Use kaizen-improve-verify to assess whether removing this step would improve the workflow without losing safeguards.
 
-The package has no service, hooks, executable scripts, or credentials. The agent still uses its own tools and permissions. Installation is not proof that every host automatically invokes these skills. Codex CLI installation and discovery have been tested. For Claude Code, the plugin and marketplace manifests pass `claude plugin validate`, but installation and skill invocation in a live session have not yet been checked. Desktop UI invocation and other agent hosts have not been established by this project.
+The package has no service, hooks, or credentials. The only script is the CI consistency check (`scripts/check_consistency.py`). The agent still uses its own tools and permissions. Installation is not proof that every host automatically invokes these skills. Codex CLI installation and discovery have been tested. For Claude Code, the plugin and marketplace manifests pass `claude plugin validate`. The author reports the Claude Code install works; it has not been re-run for v0.2.1. Desktop UI invocation and other agent hosts have not been established by this project.
 
 ## Grok Bot
 
-**Grok Bot.** The four `SKILL.md` files use standard `name` + `description` frontmatter, the same format Grok Bot skills use. The author runs these skills in Grok Bot. How often they're invoked and their effect on outcomes are unmeasured.
+**Grok Bot.** The four `SKILL.md` files use standard `name` + `description` frontmatter, the same format Grok Bot skills use. Works in Grok Bot as user skills (copy the four `SKILL.md` folders into the skill library); loading verified Dec 5, 2026; usage unmeasured.
 
 ## Status and evidence
 

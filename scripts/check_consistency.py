@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check plugin manifests, skill frontmatter, and README skill table."""
+"""Check plugin manifests, skill frontmatter, and README version and skill names."""
 
 from __future__ import annotations
 
@@ -22,6 +22,9 @@ FRONTMATTER_RE = re.compile(r"\A---\r?\n(.*?)\r?\n---", re.DOTALL)
 NAME_RE = re.compile(r"^name:\s*(\S+)\s*$", re.MULTILINE)
 DESC_RE = re.compile(r"^description:\s*\S", re.MULTILINE)
 TABLE_SKILL_RE = re.compile(r"^\|\s*`([A-Za-z0-9._-]+)`\s*\|", re.MULTILINE)
+EXPERIMENTAL_VERSION_RE = re.compile(r"Experimental v(\d+\.\d+\.\d+)")
+PLUGIN_README = ROOT / "plugins/kaizen/README.md"
+PLUGIN_README_SKILL_RE = re.compile(r"\*\*`?([A-Za-z0-9._-]+)`?:?\*\*")
 
 
 def error(message: str, fix: str) -> str:
@@ -183,12 +186,118 @@ def check_readme_skill_table() -> list[str]:
     return errors
 
 
+def plugin_versions() -> dict[str, object]:
+    versions: dict[str, object] = {}
+    for path in PLUGIN_JSON_FILES:
+        if not path.is_file():
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            continue
+        if "version" in data:
+            versions[str(path.relative_to(ROOT))] = data["version"]
+    return versions
+
+
+def skill_directory_names() -> list[str]:
+    if not SKILLS_DIR.is_dir():
+        return []
+    return sorted(
+        p.name for p in SKILLS_DIR.iterdir() if p.is_dir() and not p.name.startswith(".")
+    )
+
+
+def check_readme_version() -> list[str]:
+    errors: list[str] = []
+    if not README.is_file():
+        return [error("Missing README.md.", "add README.md with an 'Experimental vX.Y.Z' status line that matches the plugin.json version.")]
+    matches = EXPERIMENTAL_VERSION_RE.findall(README.read_text(encoding="utf-8"))
+    versions = plugin_versions()
+    unique = set(versions.values())
+    if not matches:
+        expected = next(iter(unique)) if len(unique) == 1 else "the plugin.json version"
+        errors.append(
+            error(
+                "README.md has no 'Experimental vX.Y.Z' status version.",
+                f"add 'Experimental v{expected}' to the README status section to match the three plugin.json files.",
+            )
+        )
+        return errors
+    if len(matches) > 1 and len(set(matches)) > 1:
+        found = ", ".join(matches)
+        errors.append(
+            error(
+                f"README.md has more than one 'Experimental vX.Y.Z' status version ({found}).",
+                "keep a single 'Experimental vX.Y.Z' status line in README.md that matches the three plugin.json files.",
+            )
+        )
+        return errors
+    readme_version = matches[0]
+    if len(unique) != 1:
+        # Mismatched or missing plugin versions are reported by check_plugin_versions.
+        return errors
+    plugin_version = next(iter(unique))
+    if str(plugin_version) != readme_version:
+        errors.append(
+            error(
+                f"README.md status version is {readme_version}, but plugin.json version is {plugin_version}.",
+                f"set the README 'Experimental vX.Y.Z' status line to v{plugin_version} "
+                "to match the three plugin.json files, or set all three plugin.json versions "
+                f"to {readme_version}.",
+            )
+        )
+    return errors
+
+
+def check_plugin_readme_skill_names() -> list[str]:
+    errors: list[str] = []
+    rel = PLUGIN_README.relative_to(ROOT)
+    if not PLUGIN_README.is_file():
+        return [
+            error(
+                f"Missing {rel}.",
+                f"add {rel} listing each skill name under plugins/kaizen/skills.",
+            )
+        ]
+    listed = PLUGIN_README_SKILL_RE.findall(PLUGIN_README.read_text(encoding="utf-8"))
+    # Preserve order but compare as sets of unique names.
+    listed_unique = list(dict.fromkeys(listed))
+    skills = skill_directory_names()
+    if not listed_unique:
+        return [
+            error(
+                f"{rel} lists no skill names.",
+                f"list each skill in {rel} as `**skill-name:** ...`, using the names under plugins/kaizen/skills.",
+            )
+        ]
+    for name in listed_unique:
+        if name not in skills:
+            errors.append(
+                error(
+                    f"{rel} lists `{name}`, but plugins/kaizen/skills/{name} is missing.",
+                    f"add plugins/kaizen/skills/{name}/ or remove `{name}` from {rel}.",
+                )
+            )
+    for name in skills:
+        if name not in listed_unique:
+            errors.append(
+                error(
+                    f"{rel} does not list `{name}`, which exists at plugins/kaizen/skills/{name}.",
+                    f"add `{name}` to {rel}, or remove plugins/kaizen/skills/{name}/.",
+                )
+            )
+    return errors
+
+
 def main() -> int:
     errors = (
         check_json_parses()
         + check_plugin_versions()
         + check_skills()
         + check_readme_skill_table()
+        + check_readme_version()
+        + check_plugin_readme_skill_names()
     )
     if errors:
         print("Consistency checks failed:")
